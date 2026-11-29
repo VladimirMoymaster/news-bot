@@ -99,6 +99,8 @@ def parse_vk(group_id, count=5):
             
             title = text[:100].strip().replace("\n", " ")
             image_url = None
+            
+            # 1. Ищем в стандартных вложениях (attachments)
             if "attachments" in post:
                 for attach in post["attachments"]:
                     if attach["type"] == "photo":
@@ -106,6 +108,28 @@ def parse_vk(group_id, count=5):
                         if sizes: 
                             image_url = max(sizes, key=lambda x: x["width"])["url"]
                             break
+                    # 2. Если картинка загружена как документ (файл)
+                    elif attach["type"] == "doc":
+                        doc = attach.get("doc", {})
+                        if doc.get("ext") in ["jpg", "jpeg", "png", "webp"]:
+                            image_url = doc.get("url")
+                            break
+            
+            # 3. Если это репост, ищем картинку внутри репоста
+            if not image_url and "copy_history" in post:
+                for history_item in post["copy_history"]:
+                    if "attachments" in history_item:
+                        for attach in history_item["attachments"]:
+                            if attach["type"] == "photo":
+                                sizes = attach["photo"].get("sizes", [])
+                                if sizes:
+                                    image_url = max(sizes, key=lambda x: x["width"])["url"]
+                                    break
+                            elif attach["type"] == "doc":
+                                doc = attach.get("doc", {})
+                                if doc.get("ext") in ["jpg", "jpeg", "png", "webp"]:
+                                    image_url = doc.get("url")
+                                    break
             
             news.append({
                 'title': title,
@@ -279,7 +303,13 @@ def main():
         for news in all_news:
             if news['guid'] in published_keys or news['url'] in published_keys or news['text_hash'] in published_keys:
                 continue
+                
             if not is_valid_post(news['title'], news['summary']):
+                continue
+            
+            # ПРОВЕРКА НАЛИЧИЯ КАРТИНКИ
+            if not news.get('image'):
+                print(f"[{news['title'][:30]}] Пропускаем: нет картинки.")
                 continue
                 
             print(f"Проверяем время для поста: {news['title'][:40]}...")
