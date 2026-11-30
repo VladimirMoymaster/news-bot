@@ -25,7 +25,7 @@ VK_GROUPS = [
 
 STATE_FILE = "last_url.txt"
 LOCK_FILE = "bot.lock"
-NEWS_PER_SOURCE = 5 
+NEWS_PER_SOURCE = 10 
 MAX_HISTORY = 300
 
 # --- ПРАВИЛА ФИЛЬТРАЦИИ ---
@@ -80,7 +80,7 @@ def save_published_keys(keys):
     with open(STATE_FILE, "w") as f:
         f.write("\n".join(keys))
 
-def parse_vk(group_id, count=5):
+def parse_vk(group_id, count=10):
     if not VK_TOKEN: return []
     url = "https://api.vk.com/method/wall.get"
     params = {"owner_id": group_id, "count": count, "access_token": VK_TOKEN, "v": "5.199"}
@@ -88,7 +88,9 @@ def parse_vk(group_id, count=5):
     try:
         response = requests.get(url, params=params, timeout=20)
         data = response.json()
-        if "error" in data: return []
+        if "error" in data: 
+            print(f"Ошибка ВК API: {data['error']}")
+            return []
         
         news = []
         for post in data.get("response", {}).get("items", []):
@@ -100,7 +102,6 @@ def parse_vk(group_id, count=5):
             title = text[:100].strip().replace("\n", " ")
             image_url = None
             
-            # 1. Ищем в стандартных вложениях (attachments)
             if "attachments" in post:
                 for attach in post["attachments"]:
                     if attach["type"] == "photo":
@@ -108,14 +109,12 @@ def parse_vk(group_id, count=5):
                         if sizes: 
                             image_url = max(sizes, key=lambda x: x["width"])["url"]
                             break
-                    # 2. Если картинка загружена как документ (файл)
                     elif attach["type"] == "doc":
                         doc = attach.get("doc", {})
                         if doc.get("ext") in ["jpg", "jpeg", "png", "webp"]:
                             image_url = doc.get("url")
                             break
             
-            # 3. Если это репост, ищем картинку внутри репоста
             if not image_url and "copy_history" in post:
                 for history_item in post["copy_history"]:
                     if "attachments" in history_item:
@@ -148,7 +147,6 @@ def parse_vk(group_id, count=5):
 def process_with_ai(title, summary, post_date_timestamp):
     post_date_str = datetime.fromtimestamp(post_date_timestamp).strftime('%d.%m.%Y')
     
-    # 1. Проверка времени матча
     time_prompt = f"""
     Прочитай текст прогноза на спорт. Найди дату и время начала матча.
     Дата публикации поста: {post_date_str}.
@@ -185,7 +183,6 @@ def process_with_ai(title, summary, post_date_timestamp):
         except Exception as e:
             print(f"Ошибка парсинга даты ({match_time_str}): {e}")
             
-    # 2. Генерация строгого и короткого поста
     text_for_ai = summary[:1500]
     prompt = f"""
 Ты — профессиональный редактор канала о ставках. Сделай из этого текста МАКСИМАЛЬНО КОРОТКИЙ пост.
@@ -247,9 +244,11 @@ def smart_cut(text, limit):
 
 def send_to_telegram(text, image_url=None, source_url=None):
     signature = f'\n\n📌 <a href="{CHANNEL_URL}"><b>{CHANNEL_NAME}</b></a>'
-    MAX_MSG = 4096 - len(signature) - 50
     
-    # ВСТАВЬ СЮДА СВОЮ ССЫЛКУ С GITHUB PAGES (ЕСЛИ СДЕЛАЛ СТРАНИЦУ)
+    # Ограничиваем текст, чтобы он всегда влезал в подпись к фото (1024 символа)
+    MAX_CAPTION_LEN = 1024 - len(signature) - 10
+    text = smart_cut(text, MAX_CAPTION_LEN)
+    
     ALL_BETS_URL = CHANNEL_URL 
     
     keyboard = {
@@ -260,30 +259,36 @@ def send_to_telegram(text, image_url=None, source_url=None):
     }
     reply_markup_json = json.dumps(keyboard)
 
-    if image_url and len(text) + len(signature) <= 1024:
-        try:
-            img_data = requests.get(image_url, timeout=15).content
-            files = {'photo': ('image.jpg', img_data)}
-            data = {'chat_id': CHAT_ID, 'caption': text + signature, 'parse_mode': 'HTML', 'reply_markup': reply_markup_json}
-            r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendPhoto", files=files, data=data, timeout=30)
-            print("Telegram ответ (фото с caption):", r.status_code)
-            if r.status_code == 200: return True
-        except Exception as e: print(f"Ошибка фото: {e}")
-    
+    # Пытаемся отправить как ФОТО с подписью
     if image_url:
         try:
             img_data = requests.get(image_url, timeout=15).content
             files = {'photo': ('image.jpg', img_data)}
-            data = {'chat_id': CHAT_ID}
-            r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendPhoto", files=files, data=data, timeout=30)
-            print("Telegram ответ (фото):", r.status_code)
-            time.sleep(15) 
-        except Exception as e: print(f"Ошибка фото: {e}")
+            data = {
+                'chat_id': CHAT_ID, 
+                'caption': text + signature, 
+                'parse_mode': 'HTML', 
+                'reply_markup': reply_markup_json
+            }
+            url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendPhoto"
+            r = requests.post(url, files=files, data=data, timeout=30)
+            print("Telegram ответ (фото с caption):", r.status_code)
+            if r.status_code == 200: 
+                return True
+            else:
+                print("Ошибка ТГ (фото):", r.text)
+        except Exception as e: 
+            print(f"Ошибка при отправке фото: {e}")
     
-    final_text = smart_cut(text, MAX_MSG) + signature
+    # Если фото нет или произошла ошибка — отправляем ТОЛЬКО ТЕКСТ
+    print("Пытаемся отправить только текст...")
+    final_text = text + signature
     data = {'chat_id': CHAT_ID, 'text': final_text, 'parse_mode': 'HTML', 'reply_markup': reply_markup_json}
-    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", data=data, timeout=15)
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    r = requests.post(url, data=data, timeout=15)
     print("Telegram ответ (текст):", r.status_code)
+    if r.status_code != 200:
+        print("Ошибка ТГ (текст):", r.text)
     return r.status_code == 200
 
 def main():
@@ -307,7 +312,7 @@ def main():
             if not is_valid_post(news['title'], news['summary']):
                 continue
             
-            # ПРОВЕРКА НАЛИЧИЯ КАРТИНКИ
+            # Проверка на наличие картинки (если нет — идем дальше)
             if not news.get('image'):
                 print(f"[{news['title'][:30]}] Пропускаем: нет картинки.")
                 continue
