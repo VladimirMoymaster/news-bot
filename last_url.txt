@@ -1,6 +1,3 @@
-https://altai.aif.ru/incidents/bolee-polusotni-spasateley-tushat-goryashchiy-sklad-v-barnaule
-https://altai.aif.ru/incidents/bolee-polusotni-spasateley-tushat-goryashchiy-sklad-v-barnaule
-TITLE:В Барнауле при пожаре на улице Заводской Взвоз погибла пожилая женщина
 TEXTHASH:огоньохватил60квадратныхметровкрышичастногодома.
 TITLEHASH:вбарнаулеприпожаренаулицезаводскойвзвозпогиблапожилаяженщина
 https://altai.aif.ru/society/soyuz-armyan-peredal-frontu-bolshe-120-korobok-s-medikamentami
@@ -298,3 +295,6 @@ TEXTHASH:⚽первыйординар|inbet🏆испания.лалига|5д�
 vk_-51015741_945046
 https://vk.com/wall-51015741_945046
 TEXTHASH:⚽второйординар|inbet🏆германия.бундеслига|5декабря,17:30мскфрайбург—хоффенхайм🎯ставка:индивидуальныйтотал«фрайбурга»больше1,5гола.📊анализматча:✅«фрайбург»забил23мячаза11туров—большедвухвсреднемзавстреч
+vk_-51015741_945047
+https://vk.com/wall-51015741_945047
+TEXTHASH:⚽третийординар|inbet🏆англия.апл|5декабря,23:00мскбрентфорд—манчестерсити🎯ставка:индивидуальныйтотал«манчестерсити»больше1,5гола.📊анализматча:✅«сити»забилподвамячавдвухпоследнихтурах:сыграл2:2с«арсенал
