@@ -1,6 +1,3 @@
-https://altai.aif.ru/society/v-barnaulskom-muzee-pochtili-pamyat-pogibshego-v-chechne-vypusknika-shkoly-113
-TITLE:В барнаульском музее почтили память погибшего в Чечне выпускника школы №113
-TEXTHASH:евгенийтромбапосмертнонаграждёнорденоммужества.
 TITLEHASH:вбарнаульскоммузеепочтилипамятьпогибшеговчечневыпускникашколы113
 https://altai.aif.ru/society/v-saylyugemskom-parke-nazvali-samyh-dobryh-obitateley-altayskih-gor
 https://altai.aif.ru/society/v-saylyugemskom-parke-nazvali-samyh-dobryh-obitateley-altayskih-gor
@@ -298,3 +295,6 @@ TEXTHASH:🏒второйординар|inbet🏆вхл|7декабря,18:30м�
 vk_-51015741_945083
 https://vk.com/wall-51015741_945083
 TEXTHASH:🏒третийординар|inbet🏆вхл|7декабря,19:00мскхккалуга—зауралье🎯ставка:тоталменьше4,5шайбы.📊анализматча:✅«калуга»забросилавсегошестьшайбзапятьпоследнихматчей.наэтомотрезкехозяевалишьоднаждысмоглизабитьбол
+vk_-51015741_945105
+https://vk.com/wall-51015741_945105
+TEXTHASH:🏒первыйординар|inbet🏆вхл|8декабря,15:00мскдинамо-алтай—соколкрасноярск🎯ставка:победа«динамо-алтая»вматчесучётомовертаймаибуллитов.📊анализматча:✅барнаульцывыигралишестьизсемиочныхвстречкомандввхл.всент
